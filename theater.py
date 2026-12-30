@@ -28,7 +28,8 @@ def all_spots(chart, size):
     spots = []
     for i in range(len(seats) - size + 1):
         group = seats[i:i + size]
-        if group[-1][0] - group[0][0] == 0 and group[-1][1] - group[0][1] == size - 1:
+        if (group[-1][0] - group[0][0] == 0 
+            and group[-1][1] - group[0][1] == size - 1):
                 spots.append(group)
     return spots
 
@@ -37,7 +38,31 @@ def all_spots(chart, size):
 # The (row, seat) of the leftmost seat of the best spot, or None.
 # The README has the space rule, the distance rule and the tie rules.
 def best_spot(chart, size):
-    return None
+    spots = all_spots(chart, size)
+    best = None
+    best_distance = len(chart[0]) + len(chart)
+    best_r_distance = len(chart)
+    if len(spots) == 0:
+        return None
+    for spot in spots:
+        left = spot[0][1] == 1 or chart[spot[0][0] - 1][spot[0][1] - 2] == "O"
+        right = spot[-1][1] == len(chart[0]) or chart[spot[-1][0] - 1][spot[-1][1]] == "O"
+        median = (len(chart[0]) + 1)/2
+        r_median = (len(chart) + 1)/2
+        spot_median = (spot[0][1] + spot[-1][1])/2
+        spot_r_median = (spot[0][0] + spot[-1][0])/2
+        distance = abs(spot_median - median)
+        r_distance = abs(spot_r_median - r_median)
+        total_distance = distance + r_distance
+        if left and right:
+            if (total_distance < best_distance 
+                or (total_distance == best_distance and r_distance < best_r_distance)
+                or (total_distance == best_distance and r_distance == best_r_distance and spot[0][0] > best[0])):
+                best_distance = total_distance
+                best_r_distance = r_distance
+                best = spot[0]
+    return best
+        
 
 
 # -------- Level 4 --------
